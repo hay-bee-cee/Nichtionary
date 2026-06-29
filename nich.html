@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nichtionary - Offline English-French Translator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 1000px;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .translator-box {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .language-section {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .language-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .language-header label {
+            font-weight: 600;
+            color: #333;
+            font-size: 16px;
+        }
+
+        .char-count {
+            font-size: 12px;
+            color: #999;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 200px;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-family: 'Segoe UI', sans-serif;
+            font-size: 14px;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+            min-width: 100px;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .btn-copy {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .btn-copy:hover {
+            background: #45a049;
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .swap-button {
+            background: #ff9800;
+            color: white;
+            padding: 12px 20px;
+            font-size: 18px;
+            grid-column: span 1;
+        }
+
+        .swap-button:hover {
+            background: #f57c00;
+        }
+
+        .settings-section {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .settings-section h3 {
+            margin-bottom: 12px;
+            color: #333;
+        }
+
+        .option-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .checkbox-label input {
+            cursor: pointer;
+        }
+
+        .history-section {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            max-height: 250px;
+            overflow-y: auto;
+        }
+
+        .history-section h3 {
+            margin-bottom: 12px;
+            color: #333;
+        }
+
+        .history-item {
+            background: white;
+            padding: 10px;
+            margin-bottom: 8px;
+            border-left: 4px solid #667eea;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .history-item:hover {
+            background: #f0f0f0;
+        }
+
+        .history-item-text {
+            font-size: 13px;
+            color: #666;
+        }
+
+        .clear-history-btn {
+            background: #f44336;
+            color: white;
+            padding: 8px 12px;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+
+        .clear-history-btn:hover {
+            background: #d32f2f;
+        }
+
+        @media (max-width: 768px) {
+            .translator-box {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 22px;
+            }
+
+            textarea {
+                min-height: 150px;
+            }
+
+            .content {
+                padding: 20px;
+            }
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .message.show {
+            display: block;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .message.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌍 Nichtionary</h1>
+            <p>English ↔ French Translation - Works Completely Offline</p>
+        </div>
+
+        <div class="content">
+            <!-- Message Alert -->
+            <div id="message" class="message"></div>
+
+            <!-- Settings -->
+            <div class="settings-section">
+                <h3>⚙️ Settings</h3>
+                <div class="option-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="autoTranslate"> Auto-translate while typing
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="showTransliteration"> Show transliteration
+                    </label>
+                </div>
+            </div>
+
+            <!-- Main Translator -->
+            <div class="translator-box">
+                <!-- English Section -->
+                <div class="language-section">
+                    <div class="language-header">
+                        <label>📝 English</label>
+                        <span class="char-count"><span id="englishCount">0</span>/5000</span>
+                    </div>
+                    <textarea id="englishText" placeholder="Enter English text here..."></textarea>
+                    <div class="button-group">
+                        <button class="btn-secondary" onclick="clearText('english')">Clear</button>
+                        <button class="btn-copy" onclick="copyToClipboard('englishText')">📋 Copy</button>
+                    </div>
+                </div>
+
+                <!-- French Section -->
+                <div class="language-section">
+                    <div class="language-header">
+                        <label>🇫🇷 French</label>
+                        <span class="char-count"><span id="frenchCount">0</span>/5000</span>
+                    </div>
+                    <textarea id="frenchText" placeholder="French translation will appear here..." readonly></textarea>
+                    <div class="button-group">
+                        <button class="btn-secondary" onclick="clearText('french')">Clear</button>
+                        <button class="btn-copy" onclick="copyToClipboard('frenchText')">📋 Copy</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Controls -->
+            <div class="controls">
+                <button class="btn-primary" onclick="translateEnglishToFrench()">✨ Translate</button>
+                <button class="swap-button" onclick="swapLanguages()">⇅ Swap</button>
+                <button class="btn-primary" onclick="translateFrenchToEnglish()">✨ Reverse Translate</button>
+            </div>
+
+            <!-- History -->
+            <div class="history-section">
+                <h3>📚 Translation History</h3>
+                <div id="historyContainer">
+                    <p style="color: #999; font-size: 13px;">No translations yet. Start translating!</p>
+                </div>
+                <button class="clear-history-btn" onclick="clearHistory()">🗑️ Clear History</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============= TRANSLATION DICTIONARY =============
+        const dictionary = {
+            // Common words
+            'hello': 'bonjour',
+            'world': 'monde',
+            'goodbye': 'au revoir',
+            'yes': 'oui',
+            'no': 'non',
+            'please': 's\'il vous plaît',
+            'thank': 'merci',
+            'thanks': 'merci',
+            'thank you': 'merci beaucoup',
+            'excuse me': 'excusez-moi',
+            'sorry': 'désolé',
+            'good morning': 'bonjour',
+            'good evening': 'bonsoir',
+            'good night': 'bonne nuit',
+            'how are you': 'comment allez-vous',
+            'i am fine': 'je vais bien',
+            'nice to meet you': 'enchanté de vous rencontrer',
+            'where is': 'où est',
+            'what is': 'qu\'est-ce que c\'est',
+            'how much': 'combien coûte',
+            'do you speak english': 'parlez-vous anglais',
+            'i don\'t understand': 'je ne comprends pas',
+            'can you help me': 'pouvez-vous m\'aider',
+            'my name is': 'mon nom est',
+            'i love you': 'je t\'aime',
+            'have a nice day': 'bonne journée',
+            'see you later': 'à bientôt',
+            
+            // Days
+            'monday': 'lundi',
+            'tuesday': 'mardi',
+            'wednesday': 'mercredi',
+            'thursday': 'jeudi',
+            'friday': 'vendredi',
+            'saturday': 'samedi',
+            'sunday': 'dimanche',
+            
+            // Months
+            'january': 'janvier',
+            'february': 'février',
+            'march': 'mars',
+            'april': 'avril',
+            'may': 'mai',
+            'june': 'juin',
+            'july': 'juillet',
+            'august': 'août',
+            'september': 'septembre',
+            'october': 'octobre',
+            'november': 'novembre',
+            'december': 'décembre',
+            
+            // Numbers
+            'one': 'un',
+            'two': 'deux',
+            'three': 'trois',
+            'four': 'quatre',
+            'five': 'cinq',
+            'six': 'six',
+            'seven': 'sept',
+            'eight': 'huit',
+            'nine': 'neuf',
+            'ten': 'dix',
+            'eleven': 'onze',
+            'twelve': 'douze',
+            'thirteen': 'treize',
+            'fourteen': 'quatorze',
+            'fifteen': 'quinze',
+            'sixteen': 'seize',
+            'seventeen': 'dix-sept',
+            'eighteen': 'dix-huit',
+            'nineteen': 'dix-neuf',
+            'twenty': 'vingt',
+            'thirty': 'trente',
+            'forty': 'quarante',
+            'fifty': 'cinquante',
+            'sixty': 'soixante',
+            'seventy': 'soixante-dix',
+            'eighty': 'quatre-vingts',
+            'ninety': 'quatre-vingt-dix',
+            'hundred': 'cent',
+            'thousand': 'mille',
+            'million': 'million',
+            
+            // Common nouns
+            'house': 'maison',
+            'car': 'voiture',
+            'dog': 'chien',
+            'cat': 'chat',
+            'bird': 'oiseau',
+            'water': 'eau',
+            'food': 'nourriture',
+            'bread': 'pain',
+            'coffee': 'café',
+            'tea': 'thé',
+            'wine': 'vin',
+            'beer': 'bière',
+            'book': 'livre',
+            'school': 'école',
+            'hospital': 'hôpital',
+            'church': 'église',
+            'river': 'rivière',
+            'mountain': 'montagne',
+            'beach': 'plage',
+            'forest': 'forêt',
+            'city': 'ville',
+            'country': 'pays',
+            'language': 'langue',
+            'weather': 'météo',
+            'sun': 'soleil',
+            'moon': 'lune',
+            'star': 'étoile',
+            'rain': 'pluie',
+            'snow': 'neige',
+            'wind': 'vent',
+            'fire': 'feu',
+            'ice': 'glace',
+            'flower': 'fleur',
+            'tree': 'arbre',
+            'fruit': 'fruit',
+            'vegetable': 'légume',
+            'apple': 'pomme',
+            'banana': 'banane',
+            'orange': 'orange',
+            'strawberry': 'fraise',
+            'grape': 'raisin',
+            'melon': 'melon',
+            'potato': 'pomme de terre',
+            'tomato': 'tomate',
+            'cheese': 'fromage',
+            'meat': 'viande',
+            'fish': 'poisson',
+            'chicken': 'poulet',
+            'egg': 'œuf',
+            'milk': 'lait',
+            'butter': 'beurre',
+            'sugar': 'sucre',
+            'salt': 'sel',
+            'pepper': 'poivre',
+            'oil': 'huile',
+            'table': 'table',
+            'chair': 'chaise',
+            'bed': 'lit',
+            'door': 'porte',
+            'window': 'fenêtre',
+            'wall': 'mur',
+            'floor': 'sol',
+            'roof': 'toit',
+            'key': 'clé',
+            'lock': 'serrure',
+            'light': 'lumière',
+            'lamp': 'lampe',
+            'clock': 'horloge',
+            'watch': 'montre',
+            'phone': 'téléphone',
+            'computer': 'ordinateur',
+            'keyboard': 'clavier',
+            'mouse': 'souris',
+            'screen': 'écran',
+            'printer': 'imprimante',
+            'clothes': 'vêtements',
+            'shirt': 'chemise',
+            'pants': 'pantalon',
+            'dress': 'robe',
+            'skirt': 'jupe',
+            'hat': 'chapeau',
+            'shoe': 'chaussure',
+            'coat': 'manteau',
+            'jacket': 'veste',
+            'glove': 'gant',
+            'scarf': 'écharpe',
+            'bag': 'sac',
+            'wallet': 'portefeuille',
+            'money': 'argent',
+            'bank': 'banque',
+            'shop': 'magasin',
+            'market': 'marché',
+            'restaurant': 'restaurant',
+            'hotel': 'hôtel',
+            'train': 'train',
+            'bus': 'bus',
+            'plane': 'avion',
+            'boat': 'bateau',
+            'bicycle': 'bicyclette',
+            'motorcycle': 'moto',
+            'truck': 'camion',
+            'road': 'route',
+            'street': 'rue',
+            'bridge': 'pont',
+            'park': 'parc',
+            'garden': 'jardin',
+            'person': 'personne',
+            'man': 'homme',
+            'woman': 'femme',
+            'child': 'enfant',
+            'baby': 'bébé',
+            'boy': 'garçon',
+            'girl': 'fille',
+            'family': 'famille',
+            'mother': 'mère',
+            'father': 'père',
+            'sister': 'sœur',
+            'brother': 'frère',
+            'grandmother': 'grand-mère',
+            'grandfather': 'grand-père',
+            'aunt': 'tante',
+            'uncle': 'oncle',
+            'cousin': 'cousin',
+            'friend': 'ami',
+            'doctor': 'médecin',
+            'nurse': 'infirmière',
+            'teacher': 'professeur',
+            'student': 'étudiant',
+            'job': 'travail',
+            'work': 'travail',
+            'office': 'bureau',
+            'factory': 'usine',
+            'business': 'affaires',
+            'money': 'argent',
+            'price': 'prix',
+            'cost': 'coût',
+            'expensive': 'cher',
+            'cheap': 'bon marché',
+            'free': 'gratuit',
+            'colour': 'couleur',
+            'color': 'couleur',
+            'red': 'rouge',
+            'blue': 'bleu',
+            'green': 'vert',
+            'yellow': 'jaune',
+            'white': 'blanc',
+            'black': 'noir',
+            'pink': 'rose',
+            'purple': 'violet',
+            'orange': 'orange',
+            'brown': 'marron',
+            'grey': 'gris',
+            'gray': 'gris',
+            'time': 'temps',
+            'hour': 'heure',
+            'minute': 'minute',
+            'second': 'seconde',
+            'day': 'jour',
+            'week': 'semaine',
+            'month': 'mois',
+            'year': 'année',
+            'morning': 'matin',
+            'afternoon': 'après-midi',
+            'evening': 'soir',
+            'night': 'nuit',
+            'today': 'aujourd\'hui',
+            'tomorrow': 'demain',
+            'yesterday': 'hier',
+            'now': 'maintenant',
+            'always': 'toujours',
+            'never': 'jamais',
+            'sometimes': 'parfois',
+            'often': 'souvent',
+            'age': 'âge',
+            'old': 'vieux',
+            'young': 'jeune',
+            'new': 'nouveau',
+            'good': 'bon',
+            'bad': 'mauvais',
+            'beautiful': 'beau',
+            'ugly': 'laid',
+            'big': 'grand',
+            'small': 'petit',
+            'long': 'long',
+            'short': 'court',
+            'high': 'haut',
+            'low': 'bas',
+            'hot': 'chaud',
+            'cold': 'froid',
+            'warm': 'tiède',
+            'cool': 'frais',
+            'wet': 'mouillé',
+            'dry': 'sec',
+            'hard': 'dur',
+            'soft': 'mou',
+            'strong': 'fort',
+            'weak': 'faible',
+            'fast': 'rapide',
+            'slow': 'lent',
+            'quick': 'rapide',
+            'happy': 'heureux',
+            'sad': 'triste',
+            'angry': 'en colère',
+            'afraid': 'peur',
+            'tired': 'fatigué',
+            'sick': 'malade',
+            'healthy': 'sain',
+            'clean': 'propre',
+            'dirty': 'sale',
+            'empty': 'vide',
+            'full': 'plein',
+            'rich': 'riche',
+            'poor': 'pauvre',
+            'smart': 'intelligent',
+            'stupid': 'stupide',
+            'wise': 'sage',
+            'foolish': 'fou',
+            'brave': 'courageux',
+            'coward': 'lâche',
+            'kind': 'gentil',
+            'cruel': 'cruel',
+            'honest': 'honnête',
+            'dishonest': 'malhonnête',
+            'careful': 'prudent',
+            'careless': 'insouciant',
+            'polite': 'poli',
+            'rude': 'impoli',
+            'quiet': 'silencieux',
+            'loud': 'bruyant',
+            'silent': 'silencieux',
+            'noisy': 'bruyant',
+            'light': 'léger',
+            'heavy': 'lourd',
+            'sweet': 'sucré',
+            'bitter': 'amer',
+            'salty': 'salé',
+            'sour': 'aigre',
+            'taste': 'goût',
+            'smell': 'odeur',
+            'sound': 'son',
+            'touch': 'toucher',
+            'sight': 'vue',
+            'see': 'voir',
+            'look': 'regarder',
+            'watch': 'regarder',
+            'hear': 'entendre',
+            'listen': 'écouter',
+            'smell': 'sentir',
+            'taste': 'goûter',
+            'touch': 'toucher',
+            'feel': 'sentir',
+            'eat': 'manger',
+            'drink': 'boire',
+            'sleep': 'dormir',
+            'wake': 'réveiller',
+            'walk': 'marcher',
+            'run': 'courir',
+            'jump': 'sauter',
+            'sit': 's\'asseoir',
+            'stand': 'se tenir debout',
+            'lie': 'allongé',
+            'dance': 'danser',
+            'sing': 'chanter',
+            'play': 'jouer',
+            'laugh': 'rire',
+            'cry': 'pleurer',
+            'smile': 'sourire',
+            'frown': 'froncer les sourcils',
+            'talk': 'parler',
+            'speak': 'parler',
+            'say': 'dire',
+            'tell': 'raconter',
+            'ask': 'demander',
+            'answer': 'répondre',
+            'understand': 'comprendre',
+            'learn': 'apprendre',
+            'teach': 'enseigner',
+            'read': 'lire',
+            'write': 'écrire',
+            'draw': 'dessiner',
+            'paint': 'peindre',
+            'build': 'construire',
+            'make': 'faire',
+            'do': 'faire',
+            'break': 'casser',
+            'fix': 'réparer',
+            'open': 'ouvrir',
+            'close': 'fermer',
+            'push': 'pousser',
+            'pull': 'tirer',
+            'throw': 'lancer',
+            'catch': 'attraper',
+            'give': 'donner',
+            'take': 'prendre',
+            'hold': 'tenir',
+            'carry': 'porter',
+            'pick': 'cueillir',
+            'drop': 'laisser tomber',
+            'wash': 'laver',
+            'clean': 'nettoyer',
+            'dry': 'sécher',
+            'cook': 'cuisiner',
+            'bake': 'cuire au four',
+            'boil': 'bouillir',
+            'fry': 'faire frire',
+            'cut': 'couper',
+            'pour': 'verser',
+            'mix': 'mélanger',
+            'stir': 'remuer',
+            'buy': 'acheter',
+            'sell': 'vendre',
+            'pay': 'payer',
+            'spend': 'dépenser',
+            'earn': 'gagner',
+            'save': 'économiser',
+            'want': 'vouloir',
+            'need': 'avoir besoin',
+            'like': 'aimer',
+            'love': 'aimer',
+            'hate': 'détester',
+            'prefer': 'préférer',
+            'choose': 'choisir',
+            'decide': 'décider',
+            'try': 'essayer',
+            'attempt': 'tenter',
+            'succeed': 'réussir',
+            'fail': 'échouer',
+            'win': 'gagner',
+            'lose': 'perdre',
+            'pass': 'passer',
+            'stop': 's\'arrêter',
+            'continue': 'continuer',
+            'begin': 'commencer',
+            'start': 'commencer',
+            'end': 'finir',
+            'finish': 'finir',
+            'complete': 'compléter',
+            'help': 'aider',
+            'assist': 'assister',
+            'support': 'soutenir',
+            'agree': 'd\'accord',
+            'disagree': 'pas d\'accord',
+            'approve': 'approuver',
+            'disapprove': 'désapprouver',
+            'allow': 'permettre',
+            'forbid': 'interdire',
+            'promise': 'promettre',
+            'warn': 'avertir',
+            'praise': 'louer',
+            'blame': 'blâmer',
+            'forgive': 'pardonner',
+            'apologize': 's\'excuser',
+            'invite': 'inviter',
+            'welcome': 'bienvenue',
+            'greet': 'saluer',
+            'bow': 's\'incliner',
+            'kiss': 'baiser',
+            'shake': 'serrer',
+            'hug': 'étreinte',
+            'love': 'aimer',
+            'hate': 'détester',
+            'trust': 'faire confiance',
+            'doubt': 'douter',
+            'believe': 'croire',
+            'doubt': 'douter',
+            'know': 'savoir',
+            'forget': 'oublier',
+            'remember': 'se souvenir',
+            'remind': 'rappeler',
+            'imagine': 'imaginer',
+            'dream': 'rêver',
+            'think': 'penser',
+            'wonder': 'se demander',
+            'hope': 'espérer',
+            'fear': 'craindre',
+            'worry': 's\'inquiéter',
+            'relax': 'se détendre',
+            'rest': 'se reposer',
+            'stay': 'rester',
+            'go': 'aller',
+            'come': 'venir',
+            'arrive': 'arriver',
+            'leave': 'partir',
+            'return': 'retourner',
+            'travel': 'voyager',
+            'visit': 'visiter',
+            'explore': 'explorer',
+            'search': 'chercher',
+            'find': 'trouver',
+            'lose': 'perdre',
+            'follow': 'suivre',
+            'lead': 'mener',
+            'guide': 'guider',
+            'escape': 's\'échapper',
+            'hide': 'se cacher',
+            'appear': 'apparaître',
+            'disappear': 'disparaître',
+            'exist': 'exister',
+            'disappear': 'disparaître',
+            'become': 'devenir',
+            'grow': 'grandir',
+            'shrink': 'rétrécir',
+            'expand': 'développer',
+            'contract': 'contracter',
+            'increase': 'augmenter',
+            'decrease': 'diminuer',
+            'improve': 'améliorer',
+            'worsen': 'aggraver',
+            'change': 'changer',
+            'transform': 'transformer',
+            'remain': 'rester',
+            'stay': 'rester',
+            'keep': 'garder',
+            'lose': 'perdre',
+            'gain': 'gagner',
+            'damage': 'endommager',
+            'repair': 'réparer',
+            'create': 'créer',
+            'destroy': 'détruire',
+            'ruin': 'ruiner',
+            'save': 'sauver',
+            'rescue': 'sauver',
+            'capture': 'capturer',
+            'release': 'libérer',
+            'include': 'inclure',
+            'exclude': 'exclure',
+            'admit': 'admettre',
+            'deny': 'nier',
+            'accept': 'accepter',
+            'reject': 'rejeter',
+            'attack': 'attaquer',
+            'defend': 'défendre',
+            'protect': 'protéger',
+            'hide': 'se cacher',
+            'reveal': 'révéler',
+            'expose': 'exposer',
+            'cover': 'couvrir',
+            'uncover': 'découvrir',
+            'discover': 'découvrir',
+            'invent': 'inventer',
+            'create': 'créer',
+            'design': 'concevoir',
+            'plan': 'planifier',
+            'arrange': 'arranger',
+            'organize': 'organiser',
+            'prepare': 'préparer',
+            'practice': 'pratiquer',
+            'perform': 'effectuer',
+            'execute': 'exécuter',
+            'manage': 'gérer',
+            'control': 'contrôler',
+            'supervise': 'surveiller',
+            'monitor': 'monitorer',
+            'check': 'vérifier',
+            'test': 'tester',
+            'prove': 'prouver',
+            'verify': 'vérifier',
+            'validate': 'valider',
+            'confirm': 'confirmer',
+            'deny': 'nier',
+            'lie': 'mentir',
+            'deceive': 'tromper',
+            'cheat': 'tricher',
+            'trick': 'tromper',
+            'joke': 'plaisanter',
+            'laugh': 'rire',
+            'smile': 'sourire',
+            'frown': 'froncer les sourcils',
+            'scream': 'crier',
+            'whisper': 'chuchoter',
+            'shout': 'crier',
+            'yell': 'crier',
+            'sing': 'chanter',
+            'hum': 'fredonner',
+            'whistle': 'siffler',
+            'ring': 'sonner',
+            'knock': 'frapper',
+            'tap': 'taper',
+            'bang': 'frapper',
+            'crash': 's\'écraser',
+            'burst': 'éclater',
+            'explode': 'exploser',
+            'pop': 'éclater',
+            'splash': 'éclaboussure',
+            'drip': 'goutter',
+            'flow': 'couler',
+            'stream': 'couler',
+            'pour': 'verser',
+            'leak': 'fuir',
+            'spill': 'renverser',
+            'leak': 'fuir',
+            'squeeze': 'presser',
+            'crush': 'écraser',
+            'grind': 'moudre',
+            'pound': 'frapper',
+            'hammer': 'enfoncer',
+            'drill': 'percer',
+            'saw': 'scier',
+            'sew': 'coudre',
+            'stitch': 'point',
+            'knit': 'tricoter',
+            'weave': 'tisser',
+            'spin': 'filer',
+            'twist': 'tordre',
+            'turn': 'tourner',
+            'rotate': 'tourner',
+            'spin': 'tourner',
+            'roll': 'rouler',
+            'slide': 'glisser',
+            'slip': 'glisser',
+            'skid': 'déraper',
+            'crawl': 'ramper',
+            'creep': 'ramper',
+            'climb': 'grimper',
+            'descend': 'descendre',
+            'ascend': 'monter',
+            'mount': 'monter',
+            'dismount': 'descendre',
+            'leap': 'sauter',
+            'spring': 'ressort',
+            'bounce': 'rebondir',
+            'kick': 'coup de pied',
+            'punch': 'coup de poing',
+            'slap': 'gifle',
+            'hit': 'frapper',
+            'strike': 'frapper',
+            'beat': 'battre',
+            'defeat': 'vaincre',
+            'conquer': 'conquérir',
+            'surrender': 'se rendre',
+            'yield': 'céder',
+            'rebel': 'se rebeller',
+            'revolt': 'se révolter',
+            'protest': 'protester',
+            'resist': 'résister',
+            'obey': 'obéir',
+            'disobey': 'désobéir',
+            'serve': 'servir',
+            'rule': 'régner',
+            'reign': 'régner',
+            'govern': 'gouverner',
+            'lead': 'mener',
+            'follow': 'suivre',
+            'join': 'rejoindre',
+            'unite': 'unir',
+            'separate': 'séparer',
+            'divide': 'diviser',
+            'scatter': 'disperser',
+            'gather': 'rassembler',
+            'collect': 'collecter',
+            'assemble': 'assembler',
+            'combine': 'combiner',
+            'merge': 'fusionner',
+            'split': 'diviser',
+            'share': 'partager',
+            'distribute': 'distribuer',
+            'allocate': 'allouer',
+            'assign': 'assigner',
+            'appoint': 'nommer',
+            'elect': 'élire',
+            'vote': 'voter',
+            'participate': 'participer',
+            'involve': 'impliquer',
+            'engage': 'engager',
+            'occupy': 'occuper',
+            'possess': 'posséder',
+            'own': 'posséder',
+            'claim': 'prétendre',
+            'demand': 'demander',
+            'require': 'exiger',
+            'need': 'avoir besoin',
+            'want': 'vouloir',
+            'wish': 'souhaiter',
+            'desire': 'désirer',
+            'crave': 'convoiter',
+            'seek': 'chercher',
+            'search': 'chercher',
+            'hunt': 'chasser',
+            'chase': 'chasser',
+            'pursue': 'poursuivre',
+            'follow': 'suivre',
+            'track': 'suivre',
+            'trace': 'tracer',
+            'detect': 'détecter',
+            'discover': 'découvrir',
+            'observe': 'observer',
+            'notice': 'remarquer',
+            'spot': 'repérer',
+            'point': 'pointer',
+            'indicate': 'indiquer',
+            'show': 'montrer',
+            'demonstrate': 'démontrer',
+            'illustrate': 'illustrer',
+            'explain': 'expliquer',
+            'describe': 'décrire',
+            'report': 'signaler',
+            'record': 'enregistrer',
+            'document': 'documenter',
+            'register': 'enregistrer',
+            'list': 'lister',
+            'enumerate': 'énumérer',
+            'count': 'compter',
+            'number': 'numéroter',
+            'measure': 'mesurer',
+            'weigh': 'peser',
+            'estimate': 'estimer',
+            'calculate': 'calculer',
+            'compute': 'calculer',
+            'add': 'ajouter',
+            'subtract': 'soustraire',
+            'multiply': 'multiplier',
+            'divide': 'diviser',
+            'equal': 'égal',
+            'compare': 'comparer',
+            'contrast': 'contraster',
+            'differentiate': 'différencier',
+            'distinguish': 'distinguer',
+            'identify': 'identifier',
+            'recognize': 'reconnaître',
+            'acknowledge': 'reconnaître',
+            'admit': 'admettre',
+            'confess': 'confesser',
+            'reveal': 'révéler',
+            'disclose': 'divulguer',
+            'expose': 'exposer',
+            'uncover': 'découvrir',
+            'conceal': 'cacher',
+            'hide': 'cacher',
+            'secret': 'secret',
+            'mystery': 'mystère',
+            'puzzle': 'puzzle',
+            'problem': 'problème',
+            'solution': 'solution',
+            'answer': 'réponse',
+            'question': 'question',
+            'ask': 'demander',
+            'inquire': 's\'enquérir',
+            'wonder': 'se demander',
+            'doubt': 'douter',
+            'suspect': 'soupçonner',
+            'assume': 'supposer',
+            'suppose': 'supposer',
+            'think': 'penser',
+            'believe': 'croire',
+            'consider': 'considérer',
+            'reflect': 'réfléchir',
+            'contemplate': 'contempler',
+            'meditate': 'méditer',
+            'concentrate': 'se concentrer',
+            'focus': 'se concentrer',
+            'pay attention': 'faire attention',
+            'listen': 'écouter',
+            'hear': 'entendre',
+            'perceive': 'percevoir',
+            'sense': 'sentir',
+            'feel': 'sentir',
+            'experience': 'expérimenter',
+            'undergo': 'subir',
+            'suffer': 'souffrir',
+            'endure': 'supporter',
+            'bear': 'supporter',
+            'tolerate': 'tolérer',
+            'accept': 'accepter',
+            'admit': 'admettre',
+            'acknowledge': 'reconnaître'
+        };
+
+        // Reverse dictionary for French to English
+        const reverseDictionary = {};
+        for (let eng in dictionary) {
+            reverseDictionary[dictionary[eng].toLowerCase()] = eng;
+        }
+
+        let translationHistory = [];
+
+        // ============= MAIN TRANSLATION FUNCTIONS =============
+        function translateEnglishToFrench() {
+            const englishText = document.getElementById('englishText').value.trim();
+            if (!englishText) {
+                showMessage('Please enter English text to translate', 'info');
+                return;
+            }
+
+            const frenchText = performTranslation(englishText, 'en-fr');
+            document.getElementById('frenchText').value = frenchText;
+            updateFrenchCount();
+            addToHistory(englishText, frenchText, 'English → French');
+            showMessage('✓ Translation complete!', 'success');
+        }
+
+        function translateFrenchToEnglish() {
+            const frenchText = document.getElementById('frenchText').value.trim();
+            if (!frenchText) {
+                showMessage('Please enter French text to translate', 'info');
+                return;
+            }
+
+            const englishText = performTranslation(frenchText, 'fr-en');
+            document.getElementById('englishText').value = englishText;
+            updateEnglishCount();
+            addToHistory(frenchText, englishText, 'French → English');
+            showMessage('✓ Reverse translation complete!', 'success');
+        }
+
+        function performTranslation(text, mode) {
+            const isEnglishToFrench = mode === 'en-fr';
+            const sourceLang = isEnglishToFrench ? dictionary : reverseDictionary;
+            const cleanText = text.toLowerCase().trim();
+            const words = cleanText.split(/\s+/);
+            
+            // Try to match phrases first, then individual words
+            let result = cleanText;
+
+            // Phrase matching
+            for (let phrase in sourceLang) {
+                const regex = new RegExp('\\b' + phrase + '\\b', 'gi');
+                result = result.replace(regex, sourceLang[phrase]);
+            }
+
+            return result.charAt(0).toUpperCase() + result.slice(1);
+        }
+
+        function swapLanguages() {
+            const englishText = document.getElementById('englishText').value;
+            const frenchText = document.getElementById('frenchText').value;
+            
+            document.getElementById('englishText').value = frenchText;
+            document.getElementById('frenchText').value = englishText;
+            
+            updateEnglishCount();
+            updateFrenchCount();
+        }
+
+        // ============= UTILITY FUNCTIONS =============
+        function copyToClipboard(elementId) {
+            const text = document.getElementById(elementId).value;
+            if (!text) {
+                showMessage('Nothing to copy!', 'info');
+                return;
+            }
+
+            navigator.clipboard.writeText(text).then(() => {
+                showMessage('✓ Copied to clipboard!', 'success');
+            });
+        }
+
+        function clearText(language) {
+            if (language === 'english') {
+                document.getElementById('englishText').value = '';
+                updateEnglishCount();
+            } else {
+                document.getElementById('frenchText').value = '';
+                updateFrenchCount();
+            }
+        }
+
+        function updateEnglishCount() {
+            const count = document.getElementById('englishText').value.length;
+            document.getElementById('englishCount').textContent = count;
+        }
+
+        function updateFrenchCount() {
+            const count = document.getElementById('frenchText').value.length;
+            document.getElementById('frenchCount').textContent = count;
+        }
+
+        function showMessage(text, type) {
+            const messageEl = document.getElementById('message');
+            messageEl.textContent = text;
+            messageEl.className = 'message show ' + type;
+            
+            setTimeout(() => {
+                messageEl.classList.remove('show');
+            }, 3000);
+        }
+
+        function addToHistory(source, target, direction) {
+            const entry = {
+                source: source.substring(0, 50),
+                target: target.substring(0, 50),
+                direction: direction,
+                time: new Date().toLocaleTimeString()
+            };
+
+            translationHistory.unshift(entry);
+            if (translationHistory.length > 10) {
+                translationHistory.pop();
+            }
+
+            updateHistoryDisplay();
+            localStorage.setItem('translationHistory', JSON.stringify(translationHistory));
+        }
+
+        function updateHistoryDisplay() {
+            const container = document.getElementById('historyContainer');
+            
+            if (translationHistory.length === 0) {
+                container.innerHTML = '<p style="color: #999; font-size: 13px;">No translations yet. Start translating!</p>';
+                return;
+            }
+
+            container.innerHTML = translationHistory.map((item, index) => `
+                <div class="history-item" onclick="restoreFromHistory(${index})">
+                    <div style="font-weight: 600; color: #667eea; font-size: 12px;">${item.direction}</div>
+                    <div class="history-item-text">${item.source}...</div>
+                    <div style="color: #999; font-size: 11px;">${item.time}</div>
+                </div>
+            `).join('');
+        }
+
+        function restoreFromHistory(index) {
+            const item = translationHistory[index];
+            if (item.direction.includes('English')) {
+                document.getElementById('englishText').value = item.source;
+                document.getElementById('frenchText').value = item.target;
+            } else {
+                document.getElementById('frenchText').value = item.source;
+                document.getElementById('englishText').value = item.target;
+            }
+            updateEnglishCount();
+            updateFrenchCount();
+        }
+
+        function clearHistory() {
+            if (confirm('Are you sure you want to clear all translation history?')) {
+                translationHistory = [];
+                localStorage.removeItem('translationHistory');
+                updateHistoryDisplay();
+                showMessage('✓ History cleared!', 'success');
+            }
+        }
+
+        // ============= AUTO-TRANSLATE FEATURE =============
+        document.getElementById('englishText').addEventListener('input', function() {
+            updateEnglishCount();
+            if (document.getElementById('autoTranslate').checked) {
+                const autoTranslateTimeout = setTimeout(() => {
+                    if (this.value.trim()) {
+                        translateEnglishToFrench();
+                    }
+                }, 500);
+            }
+        });
+
+        // ============= INITIALIZE =============
+        window.addEventListener('DOMContentLoaded', function() {
+            // Load history from localStorage
+            const saved = localStorage.getItem('translationHistory');
+            if (saved) {
+                translationHistory = JSON.parse(saved);
+                updateHistoryDisplay();
+            }
+        });
+    </script>
+</body>
+</html>
